@@ -275,6 +275,7 @@ def parser():
         if name == 'export':
             command.add_argument('--output', type=Path, required=True)
         if name == 'plan':
+            command.add_argument('--json', action='store_true', help='Export daily card numbers as JSON')
             command.add_argument('--days', type=positive, default=7)
             command.add_argument('--minutes', type=positive, default=20)
     return result
@@ -322,7 +323,9 @@ def main(argv=None):
             exam_order = [r['exam'] for r in sorted(rows, key=lambda r: (-r['lapses'], r['exam']))]
             pools = {exam: [c for c in cards if c.exam == exam] for exam in exam_order}
             used = set()
-            print(ui['plan_notice'])
+            plan = []
+            if not args.json:
+                print(ui['plan_notice'])
             for day in range(args.days):
                 exam = exam_order[day % len(exam_order)]
                 pending = [c for c in pools[exam] if c.id not in used]
@@ -332,7 +335,13 @@ def main(argv=None):
                 selected = select_cards(pending, progress.state, now, mode='weak', limit=quota)
                 selected += [c for c in pending if c not in selected][:max(0, quota-len(selected))]
                 used.update(c.id for c in selected)
-                print(ui['plan_day'].format(day=day+1, exam=exam, cards=', '.join(str(c.number) for c in selected)))
+                numbers = [c.number for c in selected]
+                if args.json:
+                    plan.append(dict(day=day+1, exam=exam, cards=numbers))
+                else:
+                    print(ui['plan_day'].format(day=day+1, exam=exam, cards=', '.join(map(str, numbers))))
+            if args.json:
+                print(json.dumps(plan, ensure_ascii=True, indent=2))
             return 0
         selected = select_cards(cards, progress.state, now, args.mode, args.limit, args.seed)
         if not selected:
