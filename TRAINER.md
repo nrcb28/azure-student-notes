@@ -76,3 +76,11 @@ Si no están disponibles los datos horarios del sistema, usa --timezone UTC. No 
 El [mini simulacro](QUIZ.md) añade 34 escenarios originales de opción múltiple para las diecisiete rutas, dos por ruta, traducidos a ocho idiomas: 272 variantes. Incluye explicación por distractor, informe local y repaso de errores. Es una herramienta separada: este entrenador sigue usando autoevaluación para sus casos abiertos.
 
 The [mini quiz](QUIZ.md) adds 34 original multiple-choice scenarios across all seventeen routes, two per route, translated into eight languages: 272 variants. It includes distractor reasoning, local reports, and mistake review. Its results are separate from this trainer's open-case self-ratings.
+
+## Plan en JSON / JSON study plan
+
+`python tools/study.py plan --lang es --days 5 --minutes 20 --json`
+
+Cada día incluye el examen y los números de tarjeta. Generar el plan no califica respuestas.
+
+Each day includes the exam and card numbers. Generating a plan does not grade answers.
